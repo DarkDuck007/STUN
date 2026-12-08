@@ -74,11 +74,10 @@ namespace STUN
                     paddingLength = 4 - attrLength % 4;
                 }
 
-                var type = STUNAttribute.GetAttribute(attrType);
+                var attr = STUNAttribute.CreateAttribute(attrType);
 
-                if (type != null)
+                if (attr != null)
                 {
-                    var attr = Activator.CreateInstance(type) as STUNAttribute;
                     attr.Parse(binary, attrLength);
                     Attributes.Add(attr);
                 }

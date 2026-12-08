@@ -51,10 +51,20 @@ namespace STUN
 
         public abstract void WriteBody(STUNBinaryWriter binary);
 
-        public static void AddAttribute<T>(int type) where T : STUNAttribute
+        // Factories instead of Activator.CreateInstance(Type): the trimmer sees each constructor statically, so a
+        // trimmed/AOT build cannot strip the attribute types needed to parse STUN responses.
+        static readonly Dictionary<int, Func<STUNAttribute>> _factories = new Dictionary<int, Func<STUNAttribute>>();
+
+        public static void AddAttribute<T>(int type) where T : STUNAttribute, new()
         {
             _knownAttributes.Add(type, typeof(T));
             _knownTypes.Add(typeof(T), type);
+            _factories.Add(type, () => new T());
+        }
+
+        public static STUNAttribute CreateAttribute(int attribute)
+        {
+            return _factories.TryGetValue(attribute, out var factory) ? factory() : null;
         }
 
         public static Type GetAttribute(int attribute)
